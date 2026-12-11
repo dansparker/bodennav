@@ -55,6 +55,33 @@ Wer nur VOR braucht, baut nur den NAV-Empfänger; jeder Abschnitt in der Konfigu
   Regeln der jeweiligen Kategorie (Experimental/Eigenbau); das Gerät ist nicht zugelassen und
   nicht für IFR gedacht.
 
+### Leistungsaufnahme
+
+Schätzung aus Datenblättern und typischen Werten, **noch nicht nachgemessen**:
+
+| Teil | Strom bei 5 V | Leistung |
+|---|---|---|
+| 4 × RTL-SDR Blog V4 (Dauerempfang) | je ca. 270–300 mA | 5,5–6 W |
+| Raspberry Pi 4 (ca. 0,5 Kerne Last) | 0,7–0,9 A | 3,5–4,5 W |
+| Raspberry Pi 5 statt Pi 4 | 0,8–1,1 A | 4–5,5 W |
+| CAN-Adapter (MCP2518FD + Transceiver) | 20–50 mA | 0,1–0,25 W |
+| ADF-Antennenumschalter über Bias-T (4,5 V) | 20–50 mA | 0,1–0,2 W |
+| Aktiver USB-Hub (Eigenverbrauch) | | ca. 0,5 W |
+| **Summe bei 5 V** | **ca. 2–2,4 A** | **ca. 10–11,5 W** |
+| Aus dem Bordnetz (Wandler 85–90 %) | | **ca. 11,5–13,5 W** |
+
+Am Bordnetz sind das etwa **0,9 A bei 14 V** bzw. **0,45 A bei 28 V**; die Absicherung
+mit 2 A (14 V) bzw. 1 A (28 V) lässt Reserve für den Einschaltstrom.
+
+* **USB-Strom:** Der Pi 4 liefert an allen USB-Buchsen zusammen nur ca. 1,2 A – vier Sticks
+  liegen genau an dieser Grenze. Deshalb einen aktiven Hub verwenden (beim Pi 5 genauso, außer
+  mit 5-V/5-A-Netzteil).
+* **Wärme:** Jeder Stick setzt ca. 1,5 W um. Im geschlossenen Alugehäuse die Sticks
+  thermisch an das Gehäuse anbinden; der TCXO hält die Frequenz zwar stabil, aber der Tuner
+  verliert bei Hitze Empfindlichkeit.
+* **Sparen:** Ohne ADF-Stick ca. 1,5 W weniger; Pi 4 statt Pi 5. Unter etwa 8 W kommt man mit
+  vier Sticks nicht.
+
 ## Software auf dem Pi
 
 ```bash
