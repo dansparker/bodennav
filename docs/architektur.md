@@ -82,6 +82,38 @@ mit 2 A (14 V) bzw. 1 A (28 V) lässt Reserve für den Einschaltstrom.
 * **Sparen:** Ohne ADF-Stick ca. 1,5 W weniger; Pi 4 statt Pi 5. Unter etwa 8 W kommt man mit
   vier Sticks nicht.
 
+### Alternativen zum Raspberry Pi 4/5
+
+Abschätzung, nichts davon ist aufgebaut oder gemessen.
+
+**Mikrocontroller (z. B. STM32) mit den RTL-SDR-Sticks – nicht empfohlen.**
+
+* *Rechenleistung reicht:* ca. 15–20 MMAC/s je Empfänger, zusammen 60–80 MMAC/s in float –
+  machbar auf einem STM32H7 (480 MHz, CMSIS-DSP), RAM ebenfalls ausreichend.
+* *USB ist das Problem:* Die meisten STM32 haben als Host nur Full-Speed (12 Mbit/s); der
+  RTL2832U ist ein High-Speed-Gerät, ob er mit Full-Speed sauber streamt, ist offen. Sicher
+  geht nur High-Speed (STM32H7 mit ULPI-PHY, STM32F723/F733, STM32U5A5).
+* *Hub:* Vier Sticks brauchen einen Hub; der ST-USB-Host-Stack unterstützt Hubs kaum
+  (Alternative TinyUSB-Host, Hub-Unterstützung noch jung, oder je Stick eine MCU).
+* *Treiber und Lizenz:* Die Initialisierung von RTL2832U und R828D müsste aus librtlsdr
+  portiert werden. librtlsdr steht unter **GPL-2.0** – die Firmware wäre dann nicht mehr MIT.
+  Ein öffentliches Datenblatt des R828D gibt es nicht.
+* *Wenig Ersparnis:* Die Sticks bleiben mit ca. 6 W der größte Verbraucher; gegenüber dem Pi 4
+  spart man nur ca. 3–4 W.
+* *Vorteile:* Start in unter einer Sekunde, keine SD-Karte, deterministisch ohne Linux.
+
+**Empfohlene Wege:**
+
+1. **Raspberry Pi Zero 2 W** – gleiche Software, kein neuer Code. Vier A53-Kerne mit 1 GHz,
+   geschätzte Last ca. 1,5 von 4 Kernen (vorher mit dem Replay-Test prüfen). Die Sticks hängen
+   über einen aktiven Hub an der einen USB-Buchse (ca. 2 MB/s, unkritisch). Ca. 2 W weniger als
+   ein Pi 4, kleiner und billiger.
+2. **Compute Module 4 auf eigener Platine** – Hub, CAN und 5-V-Wandler auf einer Leiterplatte,
+   eMMC statt SD-Karte. Der Weg zu einem richtigen Gerät, ohne die Software neu zu schreiben.
+3. **Eigenes Embedded-Gerät ohne Sticks** (langfristig) – Tuner-Chip direkt am I²C, dessen
+   Zwischenfrequenz ein schneller ADC abtastet (STM32H7 oder kleines FPGA). Erst damit sinkt die
+   Leistung deutlich (geschätzt 2–4 W statt 11–13 W); das ist aber ein HF-Hardware-Projekt.
+
 ## Software auf dem Pi
 
 ```bash
